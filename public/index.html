@@ -1,0 +1,3073 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Work Tracker</title>
+    <meta name="theme-color" content="#010220" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #010220;
+        --card: #0a0c33;
+        --tx: #eceeff;
+        --mut: #9a9ec8;
+        --bd: #1e2152;
+        --ac: #c91357;
+        --acl: #ff6b9d;
+        --acx: #fff;
+        --acs: rgba(201, 19, 87, 0.15);
+        --sb: #04052b;
+        --red: #ff8a80;
+        --reds: #3a1226;
+        --amb: #f0b75a;
+        --ambs: #352a17;
+        --grn: #5fd3a0;
+        --grns: #10332d;
+        --blu: #7ab0ff;
+        --blus: #14274d;
+        --sh: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          14.5px/1.5 "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--bd);
+        background: var(--card);
+        color: var(--tx);
+        border-radius: 10px;
+        padding: 8px 14px;
+      }
+      button:hover {
+        border-color: var(--ac);
+      }
+      button.p {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: var(--acx);
+      }
+      button.q {
+        border: 0;
+        background: none;
+        color: var(--mut);
+      }
+      button.dg {
+        color: var(--red);
+      }
+      button.sm {
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: var(--tx);
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 9px 11px;
+        width: 100%;
+      }
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+      label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--mut);
+        margin: 13px 0 5px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 232px 1fr;
+        min-height: 100vh;
+      }
+      .side {
+        background: var(--sb);
+        color: #cfd5f2;
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 15px;
+        padding: 0 8px 20px;
+      }
+      .mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #ff4d8d, #c91357);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        flex: none;
+      }
+      .nav {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        background: none;
+        border: 0;
+        color: #cfd5f2;
+        padding: 10px 12px;
+        border-radius: 10px;
+        text-align: left;
+      }
+      .nav:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .nav.on {
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+      }
+      .me {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 12px 6px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .me .acts {
+        flex-basis: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .me .acts button {
+        flex: 1;
+      }
+      .me .nm {
+        flex: 1;
+        min-width: 0;
+        color: #fff;
+        font-weight: 700;
+      }
+      .me small {
+        display: block;
+        color: #a9b2da;
+        font-weight: 500;
+      }
+      .me button {
+        color: #cfd5f2;
+      }
+      .main {
+        padding: 28px 34px 70px;
+        max-width: 1260px;
+        width: 100%;
+      }
+      .top {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      .top h1 {
+        font-size: 25px;
+        letter-spacing: -0.02em;
+        flex: 1;
+        min-width: 200px;
+      }
+      .top .sub {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--mut);
+        letter-spacing: 0;
+        margin-top: 2px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: var(--sh);
+      }
+      .sec {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 26px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sec span {
+        color: var(--mut);
+        font-weight: 500;
+      }
+      .m {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .r {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .g1 {
+        flex: 1;
+        min-width: 0;
+      }
+      .gap {
+        display: grid;
+        gap: 10px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 14px 16px;
+        border-left: 4px solid var(--bd);
+      }
+      .kpi b {
+        display: block;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      .kpi.red {
+        border-left-color: var(--red);
+      }
+      .kpi.blu {
+        border-left-color: var(--blu);
+      }
+      .kpi.amb {
+        border-left-color: var(--amb);
+      }
+      .kpi.grn {
+        border-left-color: var(--grn);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 9px;
+        border-radius: 20px;
+        background: var(--bg);
+        color: var(--mut);
+        white-space: nowrap;
+      }
+      .chip.red {
+        background: var(--reds);
+        color: var(--red);
+      }
+      .chip.amb {
+        background: var(--ambs);
+        color: var(--amb);
+      }
+      .chip.grn {
+        background: var(--grns);
+        color: var(--grn);
+      }
+      .chip.blu {
+        background: var(--blus);
+        color: var(--blu);
+      }
+      .av {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: inline-grid;
+        place-items: center;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        flex: none;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 11px 14px;
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
+      .row:hover,
+      .tc:hover,
+      .fold:hover {
+        border-color: var(--ac);
+      }
+      .fg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+      }
+      .fold {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        padding: 16px;
+        cursor: pointer;
+        box-shadow: var(--sh);
+      }
+      .fold .mk {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 6px;
+        background: var(--bg);
+        overflow: hidden;
+        margin: 8px 0 4px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--grn);
+        border-radius: 6px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(220px, 1fr));
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+      .col {
+        background: rgba(128, 138, 180, 0.1);
+        border-radius: 14px;
+        padding: 10px;
+        min-height: 200px;
+      }
+      .col h3 {
+        font-size: 13px;
+        padding: 4px 6px 10px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .tc {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 11px;
+        padding: 11px;
+        margin-bottom: 8px;
+        cursor: pointer;
+      }
+      .tc b {
+        display: block;
+        margin: 2px 0 8px;
+      }
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      .tbl th {
+        text-align: left;
+        color: var(--mut);
+        font-weight: 600;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .tbl td {
+        padding: 10px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .tbl tr.cl {
+        cursor: pointer;
+      }
+      .tbl tr.cl:hover {
+        background: var(--bg);
+      }
+      .ovx {
+        overflow-x: auto;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 14, 30, 0.55);
+        display: flex;
+        justify-content: flex-end;
+        z-index: 50;
+      }
+      .sheet {
+        background: var(--bg);
+        width: min(760px, 100%);
+        height: 100%;
+        overflow: auto;
+        padding: 26px 28px 60px;
+        position: relative;
+        animation: sl 0.18s ease-out;
+      }
+      @keyframes sl {
+        from {
+          transform: translateX(28px);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sheet {
+          animation: none;
+        }
+      }
+      .x {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--bd);
+        margin: 18px 0 16px;
+      }
+      .tabs button {
+        border: 0;
+        border-radius: 8px 8px 0 0;
+        background: none;
+        color: var(--mut);
+        padding: 9px 14px;
+        border-bottom: 2px solid transparent;
+      }
+      .tabs button.on {
+        color: var(--acl);
+        border-bottom-color: var(--acl);
+      }
+      .ver {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 13px;
+        margin-bottom: 10px;
+      }
+      .ver .fb {
+        border-left: 3px solid var(--blu);
+        background: var(--blus);
+        padding: 8px 12px;
+        border-radius: 0 8px 8px 0;
+        margin: 8px 0;
+        white-space: pre-wrap;
+      }
+      .next {
+        background: var(--acs);
+        border: 1px solid var(--ac);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .ban {
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        margin: 12px 0;
+      }
+      .ban.red {
+        background: var(--reds);
+        color: var(--red);
+      }
+      .ban.blu {
+        background: var(--blus);
+        color: var(--blu);
+      }
+      .f2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 14px;
+      }
+      .err {
+        color: var(--red);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .th {
+        max-width: 200px;
+        max-height: 130px;
+        border-radius: 8px;
+        border: 1px solid var(--bd);
+        display: block;
+        margin-top: 6px;
+      }
+      a {
+        color: var(--blu);
+      }
+      .start {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(900px 500px at 15% -10%, var(--acs), transparent),
+          var(--bg);
+      }
+      .start .box {
+        width: min(880px, 100%);
+      }
+      .roles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 22px;
+      }
+      .role {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: var(--sh);
+      }
+      .role.click {
+        cursor: pointer;
+      }
+      .role.click:hover {
+        border-color: var(--ac);
+      }
+      .role h2 {
+        font-size: 19px;
+        margin: 12px 0 6px;
+      }
+      @media (max-width: 820px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .side {
+          position: fixed;
+          inset: auto 0 0 0;
+          height: auto;
+          flex-direction: row;
+          padding: 6px 8px;
+          z-index: 20;
+          align-items: center;
+        }
+        .brand,
+        .me .nm {
+          display: none;
+        }
+        .nav {
+          flex: 1;
+          flex-direction: column;
+          gap: 2px;
+          font-size: 11px;
+          align-items: center;
+          padding: 6px 4px;
+        }
+        .me {
+          margin: 0;
+          border: 0;
+          padding: 0;
+        }
+        .main {
+          padding: 18px 14px 96px;
+        }
+        .two,
+        .roles,
+        .f2 {
+          grid-template-columns: 1fr;
+        }
+        .sheet {
+          padding: 22px 16px 60px;
+        }
+      }
+      @media (max-width: 820px) {
+        .me .acts {
+          flex-basis: auto;
+        }
+      }
+      .logo {
+        height: 30px;
+        max-width: 160px;
+        object-fit: contain;
+        display: block;
+      }
+      .logo.lg {
+        height: 46px;
+        max-width: 220px;
+      }
+      .brand.lg {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      .brand small {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #a9b2da;
+        letter-spacing: 0.04em;
+      }
+      .chk {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0 4px;
+      }
+      .chk label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 5px 9px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        font-size: 12.5px;
+        color: var(--tx);
+        cursor: pointer;
+      }
+      .chk label.on {
+        border-color: var(--ac);
+        background: var(--acs);
+      }
+      .chk input {
+        width: auto;
+        accent-color: var(--ac);
+        margin: 0;
+      }
+      .dflt {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .dflt input,
+      .dflt select {
+        width: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const U = { min: 1, hr: 60, day: 1440, week: 10080, month: 43200 },
+        ST = {
+          todo: "To do",
+          doing: "In progress",
+          approval: "Waiting for client",
+          done: "Done",
+        };
+      const IC = {
+        home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+        folder:
+          "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+        list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+        users:
+          "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+        plus: "M12 5v14M5 12h14",
+        x: "M18 6L6 18M6 6l12 12",
+        back: "M15 18l-6-6 6-6",
+        check: "M5 12l5 5L20 7",
+      };
+      const CATS = [
+        "Branding / Logo",
+        "Social media post",
+        "Reel / Short video",
+        "Video editing",
+        "Motion graphics",
+        "Ad creative",
+        "Print / Packaging",
+        "Website / UI",
+        "Presentation / Deck",
+        "Photography",
+        "Other",
+      ];
+      let ec = false,
+        db,
+        assets,
+        me = null,
+        mgmt = false,
+        clients = [],
+        tasks = [],
+        team = [],
+        names = {},
+        tab = "home",
+        openT = null,
+        openC = null,
+        adding = false,
+        pend = false,
+        dtab = "app",
+        flt = { c: "", a: "", p: "", f: "", t: "", by: "deadline" };
+      const root = document.getElementById("root");
+      function logo(c) {
+        const i = document.createElement("img"),
+          L = ["/logo.png", "https://thekika.com/assets/images/index/logo.png"];
+        let n = 0;
+        i.alt = "THE KIKA";
+        i.className = "logo " + (c || "");
+        i.src = L[0];
+        i.onerror = () => {
+          n++;
+          if (n < L.length) i.src = L[n];
+          else
+            i.replaceWith(
+              h(
+                "b",
+                { style: "color:#fff;font-size:18px;letter-spacing:.02em" },
+                "THE KIKA",
+              ),
+            );
+        };
+        return i;
+      }
+      function h(t, a, ...c) {
+        const e = document.createElement(t);
+        for (const k in a || {}) {
+          const v = a[k];
+          if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+          else if (k === "class") e.className = v;
+          else if (v !== false && v != null)
+            e.setAttribute(k, v === true ? "" : v);
+        }
+        c.flat(9).forEach((x) => {
+          if (x == null || x === false) return;
+          e.append(x.nodeType ? x : document.createTextNode(x));
+        });
+        return e;
+      }
+      const ic = (n) => {
+        const s = h("span", { style: "display:inline-flex" });
+        s.innerHTML =
+          '<svg viewBox="0 0 24 24"><path d="' + IC[n] + '"/></svg>';
+        return s;
+      };
+      const fmt = (m) => {
+        m = Math.round(Math.abs(m));
+        if (m < 60) return m + "m";
+        if (m < 1440) return Math.floor(m / 60) + "h " + (m % 60) + "m";
+        return Math.floor(m / 1440) + "d " + Math.floor((m % 1440) / 60) + "h";
+      };
+      const dt = (ms) =>
+        ms
+          ? new Date(ms).toLocaleString([], {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "–";
+      const loc = (ms) =>
+        new Date(ms - new Date().getTimezoneOffset() * 6e4)
+          .toISOString()
+          .slice(0, 16);
+      const nm = (id) =>
+        names[id] || (me && id === me.id ? me.name : "Former member");
+      const cl = (id) =>
+        clients.find((c) => c.id === id) || {
+          name: "(deleted client)",
+          deliverables: [],
+        };
+      const uid = (p) =>
+        p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const hue = (s) =>
+        [...String(s)].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360;
+      const av = (id) =>
+        h(
+          "span",
+          {
+            class: "av",
+            title: nm(id),
+            style: "background:hsl(" + hue(id) + " 50% 42%)",
+          },
+          (nm(id).match(/\b\w/g) || ["?"]).slice(0, 2).join("").toUpperCase(),
+        );
+      const chip = (t, c, ttl) =>
+        h("span", { class: "chip " + (c || ""), title: ttl }, t);
+      const fld = (l, e) => h("div", null, h("label", null, l), e);
+      function met(t) {
+        const r = t.rounds || [];
+        let cw = 0,
+          our = 0;
+        r.forEach((x, i) => {
+          if (x.fbAt) {
+            cw += x.fbAt - x.sentAt;
+            if (r[i + 1]) our += r[i + 1].sentAt - x.fbAt;
+          }
+        });
+        return {
+          cw: cw / 6e4,
+          our: our / 6e4,
+          rev: r.filter((x) => x.fbText).length,
+          spent: (t.logs || []).reduce((a, l) => a + l.min, 0),
+        };
+      }
+      function ball(t) {
+        const r = t.rounds || [],
+          l = r[r.length - 1];
+        if (t.status === "done" || !l) return null;
+        return l.fbAt
+          ? { who: "us", since: l.fbAt }
+          : { who: "client", since: l.sentAt };
+      }
+      function dchip(t) {
+        if (t.status === "done") return chip("Done", "grn");
+        const d = (t.deadline - Date.now()) / 6e4;
+        return chip(
+          d < 0 ? "Overdue " + fmt(-d) : "Due in " + fmt(d),
+          d < 0 ? "red" : d < 1440 ? "amb" : "",
+          dt(t.deadline),
+        );
+      }
+      function bchip(t) {
+        const b = ball(t);
+        return b
+          ? chip(
+              (b.who === "us" ? "Our turn · " : "Waiting on client · ") +
+                fmt((Date.now() - b.since) / 6e4),
+              b.who === "us" ? "red" : "blu",
+            )
+          : null;
+      }
+      function range() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        const s = d.getTime(),
+          D = 864e5,
+          w = (d.getDay() + 6) % 7;
+        if (flt.p === "today") return [s, s + D];
+        if (flt.p === "week") return [s - w * D, s - w * D + 7 * D];
+        if (flt.p === "next7") return [s, s + 7 * D];
+        if (flt.p === "month")
+          return [
+            new Date(d.getFullYear(), d.getMonth(), 1).getTime(),
+            new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(),
+          ];
+        if (flt.p === "custom")
+          return [
+            flt.f ? new Date(flt.f + "T00:00").getTime() : 0,
+            flt.t ? new Date(flt.t + "T00:00").getTime() + D : Infinity,
+          ];
+        return null;
+      }
+      const inR = (t) => {
+        const r = range();
+        if (!r) return true;
+        const v = flt.by === "created" ? t.created : t.deadline;
+        return v >= r[0] && v < r[1];
+      };
+      function dateCtl() {
+        const P = [
+          ["", "Any date"],
+          ["today", "Today"],
+          ["week", "This week"],
+          ["next7", "Next 7 days"],
+          ["month", "This month"],
+          ["custom", "Custom range"],
+        ];
+        return h(
+          "div",
+          { class: "dflt" },
+          h(
+            "select",
+            {
+              onchange: (e) => {
+                e.target.blur();
+                flt.by = e.target.value;
+                render();
+              },
+            },
+            [
+              ["deadline", "By deadline"],
+              ["created", "By created date"],
+            ].map(([v, l]) =>
+              h("option", { value: v, selected: v === flt.by }, l),
+            ),
+          ),
+          h(
+            "select",
+            {
+              onchange: (e) => {
+                e.target.blur();
+                flt.p = e.target.value;
+                render();
+              },
+            },
+            P.map(([v, l]) =>
+              h("option", { value: v, selected: v === flt.p }, l),
+            ),
+          ),
+          flt.p === "custom"
+            ? [
+                h("input", {
+                  type: "date",
+                  value: flt.f,
+                  onchange: (e) => {
+                    e.target.blur();
+                    flt.f = e.target.value;
+                    render();
+                  },
+                }),
+                h("span", { class: "m" }, "to"),
+                h("input", {
+                  type: "date",
+                  value: flt.t,
+                  onchange: (e) => {
+                    e.target.blur();
+                    flt.t = e.target.value;
+                    render();
+                  },
+                }),
+              ]
+            : null,
+        );
+      }
+      function prog(c) {
+        const ts = tasks.filter(
+          (t) => t.clientId === c.id && t.status === "done",
+        );
+        let q = 0,
+          d = 0;
+        (c.deliverables || []).forEach((x) => {
+          q += x.qty;
+          d += Math.min(x.qty, (x.done || []).length);
+        });
+        return { q, d };
+      }
+      const bar = (d, q) =>
+        h(
+          "div",
+          { class: "bar" },
+          h("i", {
+            style: "width:" + (q ? Math.min(100, (d / q) * 100) : 0) + "%",
+          }),
+        );
+      const save = (c, id, d) => db.collection(c).doc(id).set(d),
+        upd = (c, id, d) => db.collection(c).doc(id).update(d);
+      function ask(label, fn) {
+        const b = h(
+          "button",
+          {
+            class: "sm dg",
+            onclick: () => {
+              if (b.dataset.s) fn();
+              else {
+                b.dataset.s = 1;
+                b.textContent = "Click again to confirm";
+              }
+            },
+          },
+          label,
+        );
+        return b;
+      }
+      async function up(file) {
+        const r = await assets.upload(file);
+        return { id: r.id, name: file.name, type: r.contentType || file.type };
+      }
+      function fileEl(a) {
+        if (!a) return null;
+        const l = h("a", { href: "#", target: "_blank" }, "📎 " + a.name),
+          box = h("div", null, l);
+        blobURL(a.id)
+          .then((u) => {
+            if (!u) return;
+            l.href = u;
+            if ((a.type || "").startsWith("image/"))
+              box.append(h("img", { class: "th", src: u }));
+          })
+          .catch(() => {});
+        return box;
+      }
+      const unitSel = (v) =>
+        h(
+          "select",
+          null,
+          Object.keys(U).map((k) =>
+            h("option", { value: k, selected: k === v }, k),
+          ),
+        );
+      const openTask = (id) => {
+          openT = id;
+          dtab = "app";
+          render();
+        },
+        close = () => {
+          openT = null;
+          adding = false;
+          ec = false;
+          render();
+        };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && (openT || adding || ec)) close();
+      });
+      const empty = (t, s, b) =>
+        h(
+          "div",
+          { class: "card", style: "text-align:center;padding:34px" },
+          h("b", null, t),
+          h("p", { class: "m", style: "margin:4px 0 14px" }, s),
+          b,
+        );
+
+      /* ---------- shell ---------- */
+      function render() {
+        if (!me) return;
+        const a = document.activeElement;
+        if (a && root.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) {
+          pend = true;
+          return;
+        }
+        pend = false;
+        const nav = mgmt
+          ? [
+              ["home", "Overview", "home"],
+              ["clients", "Clients", "folder"],
+              ["board", "Tasks", "list"],
+              ["team", "Team", "users"],
+            ]
+          : [
+              ["home", "My work", "home"],
+              ["clients", "Clients", "folder"],
+            ];
+        const side = h(
+          "aside",
+          { class: "side" },
+          h(
+            "div",
+            { class: "brand lg" },
+            logo(),
+            h("small", null, "WORK TRACKER"),
+          ),
+          nav.map(([k, l, i]) =>
+            h(
+              "button",
+              {
+                class: "nav" + (tab === k ? " on" : ""),
+                onclick: () => {
+                  tab = k;
+                  openC = null;
+                  render();
+                },
+              },
+              ic(i),
+              l,
+            ),
+          ),
+          h(
+            "div",
+            { class: "me" },
+            av(me.id),
+            h(
+              "div",
+              { class: "nm" },
+              me.name,
+              h(
+                "small",
+                null,
+                mgmt ? "Management" : me.title || "Creative team",
+              ),
+            ),
+            h(
+              "div",
+              { class: "acts" },
+              h(
+                "button",
+                { class: "q sm", onclick: pw, title: "Change password" },
+                "Password",
+              ),
+              h("button", { class: "q sm", onclick: logout }, "Logout"),
+            ),
+          ),
+        );
+        const t = openT && tasks.find((x) => x.id === openT);
+        const page =
+          tab === "home"
+            ? mgmt
+              ? overview()
+              : myWork()
+            : tab === "clients"
+              ? openC && clients.find((c) => c.id === openC)
+                ? clientPage(clients.find((c) => c.id === openC))
+                : clientsPage()
+              : tab === "board"
+                ? board()
+                : teamPage();
+        let ov = null;
+        if (t) ov = sheet(taskView(t));
+        else if (adding) ov = sheet(taskForm());
+        else if (ec)
+          ov = sheet(
+            clientForm(openC ? clients.find((c) => c.id === openC) : null),
+          );
+        root.replaceChildren(
+          ...[
+            h(
+              "div",
+              { class: "app" },
+              side,
+              h("main", { class: "main" }, page),
+            ),
+            ov,
+          ].filter(Boolean),
+        );
+      }
+      root.addEventListener("focusout", () =>
+        setTimeout(() => {
+          if (pend) render();
+        }, 200),
+      );
+      const sheet = (c) =>
+        h(
+          "div",
+          { class: "scrim", onclick: close },
+          h(
+            "div",
+            { class: "sheet", onclick: (e) => e.stopPropagation() },
+            h(
+              "button",
+              { class: "q x", "aria-label": "Close", onclick: close },
+              ic("x"),
+            ),
+            c,
+          ),
+        );
+      const hdr = (t, sub, ...acts) =>
+        h(
+          "div",
+          { class: "top" },
+          h("h1", null, t, sub ? h("span", { class: "sub" }, sub) : null),
+          acts,
+        );
+      const newTask = () =>
+        h(
+          "button",
+          {
+            class: "p",
+            onclick: () => {
+              adding = true;
+              render();
+            },
+          },
+          "+ New task",
+        );
+      const row = (t) =>
+        h(
+          "div",
+          {
+            class: "row",
+            tabindex: 0,
+            onclick: () => openTask(t.id),
+            onkeydown: (e) => e.key === "Enter" && openTask(t.id),
+          },
+          h(
+            "div",
+            { class: "g1" },
+            h("b", null, t.title),
+            h(
+              "div",
+              { class: "m" },
+              cl(t.clientId).name +
+                (t.deliverable ? " · " + t.deliverable : "") +
+                " ",
+              t.category ? chip(t.category) : null,
+              " ",
+              t.kind === "extra" ? chip("Extra", "amb") : null,
+            ),
+          ),
+          bchip(t),
+          dchip(t),
+          mgmt ? av(t.assignee) : null,
+        );
+
+      /* ---------- home ---------- */
+      function myWork() {
+        const open = tasks.filter(
+            (t) => t.assignee === me.id && t.status !== "done" && inR(t),
+          ),
+          act = open
+            .filter((t) => t.status !== "approval")
+            .sort((a, b) => a.deadline - b.deadline),
+          n = Date.now();
+        const G = [
+          ["Overdue", act.filter((t) => t.deadline < n)],
+          [
+            "Due in the next 24 hours",
+            act.filter((t) => t.deadline >= n && t.deadline < n + 864e5),
+          ],
+          ["Later", act.filter((t) => t.deadline >= n + 864e5)],
+          [
+            "Waiting on the client",
+            open.filter((t) => t.status === "approval"),
+          ],
+        ];
+        const late = G[0][1].length;
+        return h(
+          "div",
+          null,
+          hdr(
+            "Hi " + me.name,
+            late
+              ? late + " overdue · " + act.length + " to do"
+              : act.length
+                ? act.length + " to do"
+                : "You are all caught up",
+            dateCtl(),
+            newTask(),
+          ),
+          open.length
+            ? G.filter((g) => g[1].length).map(([l, a]) => [
+                h("div", { class: "sec" }, l, h("span", null, a.length)),
+                a.map(row),
+              ])
+            : empty(
+                "Nothing on your plate",
+                "Add a task when you pick up new work. A deadline is required so it shows up here.",
+                newTask(),
+              ),
+        );
+      }
+      function overview() {
+        const open = tasks.filter((t) => t.status !== "done"),
+          n = Date.now(),
+          od = open.filter((t) => t.deadline < n),
+          wc = open.filter((t) => (ball(t) || {}).who === "client"),
+          wu = open.filter((t) => (ball(t) || {}).who === "us");
+        const k = (l, v, c) =>
+          h(
+            "div",
+            { class: "kpi " + c },
+            h("b", null, v),
+            h("span", { class: "m" }, l),
+          );
+        const need = open
+          .filter((t) => t.deadline < n || (ball(t) || {}).who === "us")
+          .sort((a, b) => a.deadline - b.deadline)
+          .slice(0, 8);
+        if (!clients.length)
+          return h(
+            "div",
+            null,
+            hdr("Overview"),
+            empty(
+              "Start by adding your first client",
+              "Add their services and what was quoted. Then create tasks against it.",
+              h(
+                "button",
+                {
+                  class: "p",
+                  onclick: () => {
+                    tab = "clients";
+                    ec = true;
+                    render();
+                  },
+                },
+                "+ Add client",
+              ),
+            ),
+          );
+        return h(
+          "div",
+          null,
+          hdr(
+            "Overview",
+            open.length + " open tasks across " + clients.length + " clients",
+            newTask(),
+          ),
+          h(
+            "div",
+            { class: "kpis" },
+            k("Open tasks", open.length, ""),
+            k("Overdue", od.length, "red"),
+            k("Waiting on client", wc.length, "blu"),
+            k("Our turn (revisions)", wu.length, "amb"),
+          ),
+          h(
+            "div",
+            { class: "two" },
+            h(
+              "div",
+              null,
+              h("div", { class: "sec" }, "Needs attention"),
+              need.length
+                ? need.map(row)
+                : h(
+                    "p",
+                    { class: "m" },
+                    "Nothing overdue and no revisions pending. 🎉",
+                  ),
+            ),
+            h(
+              "div",
+              null,
+              h("div", { class: "sec" }, "Clients"),
+              clients.map((c) => {
+                const p = prog(c),
+                  o = open.filter((t) => t.clientId === c.id).length;
+                return h(
+                  "div",
+                  {
+                    class: "row",
+                    style: "display:block",
+                    onclick: () => {
+                      tab = "clients";
+                      openC = c.id;
+                      render();
+                    },
+                  },
+                  h(
+                    "div",
+                    { class: "r" },
+                    h("b", { class: "g1" }, c.name),
+                    chip(o + " open"),
+                  ),
+                  p.q
+                    ? [
+                        bar(p.d, p.q),
+                        h(
+                          "span",
+                          { class: "m" },
+                          p.d + " of " + p.q + " quoted deliverables done",
+                        ),
+                      ]
+                    : null,
+                );
+              }),
+            ),
+          ),
+        );
+      }
+
+      /* ---------- tasks board ---------- */
+      function board() {
+        let f = tasks.filter(
+          (t) =>
+            (!flt.c || t.clientId === flt.c) &&
+            (!flt.a || t.assignee === flt.a) &&
+            inR(t),
+        );
+        const cs = h(
+          "select",
+          {
+            style: "width:auto",
+            onchange: (e) => {
+              e.target.blur();
+              flt.c = e.target.value;
+              render();
+            },
+          },
+          h("option", { value: "" }, "All clients"),
+          clients.map((c) =>
+            h("option", { value: c.id, selected: c.id === flt.c }, c.name),
+          ),
+        );
+        const as = h(
+          "select",
+          {
+            style: "width:auto",
+            onchange: (e) => {
+              e.target.blur();
+              flt.a = e.target.value;
+              render();
+            },
+          },
+          h("option", { value: "" }, "Everyone"),
+          team.map((m) =>
+            h("option", { value: m.id, selected: m.id === flt.a }, m.name),
+          ),
+        );
+        return h(
+          "div",
+          null,
+          hdr("Tasks", f.length + " tasks", cs, as, dateCtl(), newTask()),
+          h(
+            "div",
+            { class: "cols" },
+            Object.entries(ST).map(([k, l]) => {
+              let a = f
+                .filter((t) => t.status === k)
+                .sort((x, y) =>
+                  k === "done"
+                    ? y.created - x.created
+                    : x.deadline - y.deadline,
+                );
+              const n = a.length;
+              if (k === "done") a = a.slice(0, 12);
+              return h(
+                "div",
+                { class: "col" },
+                h("h3", null, l, h("span", { class: "m" }, n)),
+                a.map((t) =>
+                  h(
+                    "div",
+                    {
+                      class: "tc",
+                      tabindex: 0,
+                      onclick: () => openTask(t.id),
+                      onkeydown: (e) => e.key === "Enter" && openTask(t.id),
+                    },
+                    h("span", { class: "m" }, cl(t.clientId).name),
+                    h("b", null, t.title),
+                    h(
+                      "div",
+                      { class: "r" },
+                      dchip(t),
+                      t.category ? chip(t.category) : null,
+                      t.kind === "extra" ? chip("Extra", "amb") : null,
+                      h("span", { style: "margin-left:auto" }, av(t.assignee)),
+                    ),
+                  ),
+                ),
+                n
+                  ? null
+                  : h("p", { class: "m", style: "padding:6px" }, "Empty"),
+              );
+            }),
+          ),
+        );
+      }
+
+      /* ---------- clients ---------- */
+      function clientsPage() {
+        return h(
+          "div",
+          null,
+          hdr(
+            "Clients",
+            clients.length + " folders",
+            mgmt
+              ? h(
+                  "button",
+                  {
+                    class: "p",
+                    onclick: () => {
+                      ec = true;
+                      render();
+                    },
+                  },
+                  "+ Add client",
+                )
+              : null,
+          ),
+          clients.length
+            ? h(
+                "div",
+                { class: "fg" },
+                clients.map((c) => {
+                  const ts = tasks.filter((t) => t.clientId === c.id),
+                    op = ts.filter((t) => t.status !== "done"),
+                    od = op.filter((t) => t.deadline < Date.now()).length,
+                    p = prog(c);
+                  return h(
+                    "div",
+                    {
+                      class: "fold",
+                      tabindex: 0,
+                      onclick: () => {
+                        openC = c.id;
+                        render();
+                      },
+                      onkeydown: (e) =>
+                        e.key === "Enter" && ((openC = c.id), render()),
+                    },
+                    h(
+                      "div",
+                      {
+                        class: "mk",
+                        style: "background:hsl(" + hue(c.name) + " 50% 42%)",
+                      },
+                      c.name.slice(0, 2).toUpperCase(),
+                    ),
+                    h("b", null, c.name),
+                    h(
+                      "div",
+                      { class: "m" },
+                      (c.services || []).join(", ") || "No services listed",
+                    ),
+                    p.q && mgmt
+                      ? [
+                          bar(p.d, p.q),
+                          h(
+                            "div",
+                            { class: "m" },
+                            p.d + "/" + p.q + " deliverables done",
+                          ),
+                        ]
+                      : h("div", { style: "height:26px" }),
+                    h(
+                      "div",
+                      { class: "r", style: "margin-top:8px" },
+                      chip(op.length + " open"),
+                      od ? chip(od + " overdue", "red") : null,
+                    ),
+                  );
+                }),
+              )
+            : empty(
+                "No clients yet",
+                mgmt
+                  ? "Add a client to start tracking their quote and work."
+                  : "Management has not added any clients yet.",
+                mgmt
+                  ? h(
+                      "button",
+                      {
+                        class: "p",
+                        onclick: () => {
+                          ec = true;
+                          render();
+                        },
+                      },
+                      "+ Add client",
+                    )
+                  : null,
+              ),
+        );
+      }
+      function clientPage(c) {
+        const ts = tasks
+            .filter((t) => t.clientId === c.id)
+            .sort((a, b) => a.created - b.created),
+          ms = ts.map(met),
+          sum = (f) => ms.reduce((a, m) => a + m[f], 0),
+          extra = ts.filter((t) => t.kind === "extra");
+        if (!mgmt)
+          return h(
+            "div",
+            null,
+            h(
+              "button",
+              {
+                class: "q sm",
+                onclick: () => {
+                  openC = null;
+                  render();
+                },
+              },
+              ic("back"),
+              "All clients",
+            ),
+            h(
+              "div",
+              { class: "top", style: "margin-top:10px" },
+              h(
+                "h1",
+                null,
+                c.name,
+                h("span", { class: "sub" }, (c.services || []).join(" · ")),
+              ),
+              newTask(),
+            ),
+            ts.length
+              ? [dateCtl(), ts.filter(inR).map(row)]
+              : empty(
+                  "No tasks for you here",
+                  "Add one when you pick up work for this client.",
+                  newTask(),
+                ),
+          );
+        const k = (l, v) =>
+          h(
+            "div",
+            { class: "kpi" },
+            h("b", { style: "font-size:20px" }, v),
+            h("span", { class: "m" }, l),
+          );
+        const csv = () => {
+          const rows = [
+            [
+              "Task",
+              "Category",
+              "Type",
+              "Quoted deliverable",
+              "Status",
+              "Assigned to",
+              "Created",
+              "Deadline",
+              "Time spent (min)",
+              "Revisions",
+              "Client response (min)",
+              "Our revision time (min)",
+            ],
+          ].concat(
+            ts.map((t, i) => [
+              t.title,
+              t.category || "",
+              t.kind === "extra" ? "EXTRA" : "In quote",
+              t.deliverable,
+              ST[t.status],
+              nm(t.assignee),
+              new Date(t.created).toISOString(),
+              new Date(t.deadline).toISOString(),
+              Math.round(ms[i].spent),
+              ms[i].rev,
+              Math.round(ms[i].cw),
+              Math.round(ms[i].our),
+            ]),
+          );
+          const s = rows
+            .map((r) =>
+              r
+                .map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"')
+                .join(","),
+            )
+            .join("\n");
+          download(
+            c.name.replace(/\W+/g, "_") + "_work_summary.csv",
+            new Blob([s], { type: "text/csv" }),
+          );
+        };
+        return h(
+          "div",
+          null,
+          h(
+            "button",
+            {
+              class: "q sm",
+              onclick: () => {
+                openC = null;
+                render();
+              },
+            },
+            ic("back"),
+            "All clients",
+          ),
+          h(
+            "div",
+            { class: "top", style: "margin-top:10px" },
+            h(
+              "h1",
+              null,
+              c.name,
+              h(
+                "span",
+                { class: "sub" },
+                [c.contact, ...(c.services || [])]
+                  .filter(Boolean)
+                  .join(" · ") || "No details yet",
+              ),
+            ),
+            newTask(),
+            mgmt
+              ? h(
+                  "button",
+                  {
+                    onclick: () => {
+                      ec = true;
+                      render();
+                    },
+                  },
+                  "Edit",
+                )
+              : null,
+            h("button", { onclick: csv }, "Export CSV"),
+          ),
+          c.scope
+            ? h(
+                "div",
+                {
+                  class: "card",
+                  style: "white-space:pre-wrap;margin-bottom:14px",
+                },
+                c.scope,
+              )
+            : null,
+          h(
+            "div",
+            { class: "kpis" },
+            k(
+              "Tasks done",
+              ts.filter((t) => t.status === "done").length + " / " + ts.length,
+            ),
+            k("Time spent", fmt(sum("spent"))),
+            k("Revision requests", sum("rev")),
+            k("Client reply time", fmt(sum("cw"))),
+            k("Our rework time", fmt(sum("our"))),
+          ),
+          h("div", { class: "sec" }, "Quoted vs delivered"),
+          (c.deliverables || []).length
+            ? h(
+                "div",
+                { class: "fg" },
+                c.deliverables.map((d, di) => {
+                  const m = ts.filter((t) => t.deliverable === d.name),
+                    dn = Math.min(d.qty, (d.done || []).length),
+                    td = m.filter((t) => t.status === "done").length;
+                  const setDone = (n) => {
+                    document.activeElement && document.activeElement.blur();
+                    const arr = (d.done || []).slice(0, n);
+                    while (arr.length < n) arr.push(Date.now());
+                    const nd = c.deliverables.map((x, k) =>
+                      k === di ? { ...x, done: arr } : x,
+                    );
+                    db.collection("clients")
+                      .doc(c.id)
+                      .update({ deliverables: nd })
+                      .catch((e) => alert(e.message));
+                  };
+                  return h(
+                    "div",
+                    { class: "card" },
+                    h(
+                      "div",
+                      { class: "r" },
+                      h("b", { class: "g1" }, d.name),
+                      chip(dn + " / " + d.qty, dn >= d.qty ? "grn" : ""),
+                    ),
+                    bar(dn, d.qty),
+                    h(
+                      "div",
+                      { class: "chk" },
+                      Array.from({ length: d.qty }, (_, k) => {
+                        const on = k < dn,
+                          cb = h("input", {
+                            type: "checkbox",
+                            checked: on,
+                            onchange: () => setDone(on ? k : k + 1),
+                          });
+                        if (on) cb.checked = true;
+                        return h(
+                          "label",
+                          {
+                            class: on ? "on" : "",
+                            title:
+                              on && d.done[k]
+                                ? "Marked done " + dt(d.done[k])
+                                : "Tick when delivered",
+                          },
+                          cb,
+                          "#" + (k + 1),
+                        );
+                      }),
+                    ),
+                    h(
+                      "div",
+                      { class: "m" },
+                      m.length
+                        ? td +
+                            " of " +
+                            m.length +
+                            " linked task" +
+                            (m.length > 1 ? "s" : "") +
+                            " marked done"
+                        : "No tasks linked yet",
+                    ),
+                  );
+                }),
+              )
+            : h(
+                "p",
+                { class: "m" },
+                "No quoted deliverables yet. Use Edit to add them.",
+              ),
+          extra.length
+            ? h(
+                "div",
+                {
+                  class: "ban",
+                  style: "background:var(--ambs);color:var(--amb)",
+                },
+                extra.length +
+                  " extra task" +
+                  (extra.length > 1 ? "s" : "") +
+                  " outside the quote. Worth raising at invoicing: " +
+                  extra.map((t) => t.title).join(", "),
+              )
+            : null,
+          (() => {
+            const o = c.revLimit
+              ? ts
+                  .map((t, i) => ({ t, x: ms[i].rev - c.revLimit }))
+                  .filter((a) => a.x > 0)
+              : [];
+            return o.length
+              ? h(
+                  "div",
+                  { class: "ban red" },
+                  "Revisions beyond the quoted " +
+                    c.revLimit +
+                    ": " +
+                    o.map((a) => a.t.title + " (+" + a.x + ")").join(", "),
+                )
+              : null;
+          })(),
+          h(
+            "div",
+            { class: "sec" },
+            "All tasks",
+            h(
+              "span",
+              null,
+              ts.filter(inR).length + (range() ? " of " + ts.length : ""),
+            ),
+            h("span", { style: "margin-left:auto" }, dateCtl()),
+          ),
+          ts.length
+            ? h(
+                "div",
+                { class: "card ovx", style: "padding:6px" },
+                h(
+                  "table",
+                  { class: "tbl" },
+                  h(
+                    "tr",
+                    null,
+                    [
+                      "Task",
+                      "Category",
+                      "Type",
+                      "Status",
+                      "Worked by",
+                      "Time",
+                      "Revisions",
+                      "Client wait",
+                      "Our rework",
+                    ].map((x) => h("th", null, x)),
+                  ),
+                  ts.map((t, i) =>
+                    !inR(t)
+                      ? null
+                      : h(
+                          "tr",
+                          { class: "cl", onclick: () => openTask(t.id) },
+                          h("td", null, h("b", null, t.title)),
+                          h("td", null, t.category || "–"),
+                          h(
+                            "td",
+                            null,
+                            t.kind === "extra"
+                              ? chip("Extra", "amb")
+                              : "In quote",
+                          ),
+                          h("td", null, ST[t.status]),
+                          h(
+                            "td",
+                            null,
+                            [
+                              ...new Set([
+                                t.assignee,
+                                ...(t.logs || []).map((l) => l.by),
+                                ...(t.rounds || []).map((r) => r.by),
+                              ]),
+                            ]
+                              .map(nm)
+                              .join(", "),
+                          ),
+                          h("td", null, fmt(ms[i].spent)),
+                          h("td", null, ms[i].rev),
+                          h("td", null, fmt(ms[i].cw)),
+                          h("td", null, fmt(ms[i].our)),
+                        ),
+                  ),
+                ),
+              )
+            : empty(
+                "No tasks yet",
+                "Create the first task for this client.",
+                newTask(),
+              ),
+        );
+      }
+      function parseDel(s) {
+        return s
+          .split("\n")
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .map((x) => {
+            const m = x.match(/^(.*?)(?:\s*[x×]\s*(\d+))?$/i);
+            return { name: m[1].trim(), qty: +m[2] || 1 };
+          });
+      }
+      function clientForm(c) {
+        const n = h("input", {
+            value: c ? c.name : "",
+            placeholder: "Client or brand name",
+          }),
+          co = h("input", {
+            value: (c && c.contact) || "",
+            placeholder: "Contact person, phone or email",
+          }),
+          sv = h("input", {
+            value: c ? (c.services || []).join(", ") : "",
+            placeholder: "Social media, Video editing, Branding",
+          }),
+          dv = h("textarea", {
+            style: "min-height:110px",
+            placeholder: "Instagram posts x 12\nPromo video x 2\nLogo x 1",
+          }),
+          sc = h("textarea", {
+            placeholder: "What was quoted, terms, anything agreed",
+          }),
+          rl = h("input", {
+            type: "number",
+            min: "0",
+            value: (c && c.revLimit) || "",
+            placeholder: "e.g. 2 (optional)",
+          }),
+          er = h("div", { class: "err" });
+        dv.value = c
+          ? (c.deliverables || []).map((d) => d.name + " x " + d.qty).join("\n")
+          : "";
+        sc.value = (c && c.scope) || "";
+        return h(
+          "div",
+          null,
+          h("h2", null, c ? "Edit " + c.name : "Add client"),
+          fld("Client name", n),
+          fld("Contact", co),
+          fld("Services (comma separated)", sv),
+          fld("Quoted deliverables (one per line: name x quantity)", dv),
+          fld("Revisions included in quote (per deliverable)", rl),
+          fld("Scope of work and quote notes", sc),
+          er,
+          h(
+            "div",
+            { class: "r", style: "margin-top:16px" },
+            h(
+              "button",
+              {
+                class: "p",
+                onclick: async () => {
+                  if (!n.value.trim())
+                    return (er.textContent = "Enter the client name.");
+                  const id = c ? c.id : uid("c");
+                  await save("clients", id, {
+                    name: n.value.trim(),
+                    contact: co.value,
+                    services: sv.value
+                      .split(",")
+                      .map((x) => x.trim())
+                      .filter(Boolean),
+                    deliverables: parseDel(dv.value).map((x) => {
+                      const o = ((c && c.deliverables) || []).find(
+                        (y) => y.name === x.name,
+                      );
+                      return o && o.done
+                        ? { ...x, done: o.done.slice(0, x.qty) }
+                        : x;
+                    }),
+                    scope: sc.value,
+                    revLimit: +rl.value || 0,
+                    created: c ? c.created : Date.now(),
+                  });
+                  ec = false;
+                  if (!c) openC = id;
+                  render();
+                },
+              },
+              "Save client",
+            ),
+            h("button", { onclick: close }, "Cancel"),
+            c
+              ? h(
+                  "span",
+                  { style: "margin-left:auto" },
+                  ask("Delete client and its tasks", async () => {
+                    for (const t of tasks.filter((t) => t.clientId === c.id))
+                      await db.collection("tasks").doc(t.id).delete();
+                    await db.collection("clients").doc(c.id).delete();
+                    ec = false;
+                    openC = null;
+                    render();
+                  }),
+                )
+              : null,
+          ),
+        );
+      }
+
+      /* ---------- task form ---------- */
+      function taskForm() {
+        if (!clients.length)
+          return h(
+            "div",
+            null,
+            h("h2", null, "New task"),
+            empty(
+              "Add a client first",
+              mgmt
+                ? "Tasks belong to a client."
+                : "Ask management to add the client.",
+              null,
+            ),
+          );
+        const cs = h(
+            "select",
+            null,
+            clients.map((c) =>
+              h(
+                "option",
+                { value: c.id, selected: c.id === (openC || flt.c) },
+                c.name,
+              ),
+            ),
+          ),
+          ti = h("input", { placeholder: "e.g. Diwali campaign, 3 reels" }),
+          ca = h(
+            "select",
+            null,
+            h("option", { value: "" }, "Select category…"),
+            CATS.map((x) => h("option", null, x)),
+          ),
+          ks = h(
+            "select",
+            null,
+            h("option", { value: "scope" }, "In the quote"),
+            h("option", { value: "extra" }, "Extra request (not in quote)"),
+          ),
+          dv = h("input", { list: "dl", placeholder: "Optional" }),
+          dls = h("datalist", { id: "dl" }),
+          as = h(
+            "select",
+            null,
+            (mgmt ? team : [{ id: me.id, name: me.name }]).map((m) =>
+              h("option", { value: m.id, selected: m.id === me.id }, m.name),
+            ),
+          ),
+          dn = h("input", { type: "number", min: "1", value: "1" }),
+          du = unitSel("day"),
+          en = h("input", {
+            type: "number",
+            min: "0",
+            placeholder: "Optional",
+          }),
+          eu = unitSel("hr"),
+          no = h("textarea", { placeholder: "Brief, links, references" }),
+          er = h("div", { class: "err" });
+        const fill = () =>
+          dls.replaceChildren(
+            ...(cl(cs.value).deliverables || []).map((d) =>
+              h("option", { value: d.name }),
+            ),
+          );
+        cs.onchange = fill;
+        fill();
+        const pre = [
+          ["2 hrs", 2, "hr"],
+          ["4 hrs", 4, "hr"],
+          ["1 day", 1, "day"],
+          ["3 days", 3, "day"],
+          ["1 week", 1, "week"],
+        ];
+        return h(
+          "div",
+          null,
+          h("h2", null, "New task"),
+          h("div", { class: "f2" }, fld("Client", cs), fld("Type", ks)),
+          fld("Task", ti),
+          h(
+            "div",
+            { class: "f2" },
+            fld("Category (required)", ca),
+            fld("Quoted deliverable", dv),
+          ),
+          mgmt ? fld("Assign to", as) : null,
+          dls,
+          h("label", null, "Deadline (required): due in"),
+          h(
+            "div",
+            { class: "r" },
+            h("div", { style: "width:90px" }, dn),
+            h("div", { style: "width:110px" }, du),
+            pre.map(([l, n, u]) =>
+              h(
+                "button",
+                {
+                  class: "sm",
+                  onclick: () => {
+                    dn.value = n;
+                    du.value = u;
+                  },
+                },
+                l,
+              ),
+            ),
+          ),
+          h("label", null, "Time estimate"),
+          h(
+            "div",
+            { class: "r" },
+            h("div", { style: "width:110px" }, en),
+            h("div", { style: "width:110px" }, eu),
+          ),
+          fld("Notes", no),
+          er,
+          h(
+            "div",
+            { class: "r", style: "margin-top:16px" },
+            h(
+              "button",
+              {
+                class: "p",
+                onclick: async () => {
+                  if (!ti.value.trim())
+                    return (er.textContent = "Enter a task title.");
+                  if (!ca.value) return (er.textContent = "Pick a category.");
+                  const n = +dn.value;
+                  if (!(n > 0))
+                    return (er.textContent = "A deadline is required.");
+                  const id = uid("t");
+                  await save("tasks", id, {
+                    clientId: cs.value,
+                    title: ti.value.trim(),
+                    kind: ks.value,
+                    category: ca.value,
+                    deliverable: dv.value.trim(),
+                    assignee: mgmt ? as.value : me.id,
+                    createdBy: me.id,
+                    created: Date.now(),
+                    deadline: Date.now() + n * U[du.value] * 6e4,
+                    est: en.value ? +en.value * U[eu.value] : 0,
+                    notes: no.value,
+                    status: "todo",
+                    rounds: [],
+                    logs: [],
+                    issues: [],
+                  });
+                  adding = false;
+                  openTask(id);
+                },
+              },
+              "Create task",
+            ),
+            h("button", { onclick: close }, "Cancel"),
+          ),
+        );
+      }
+
+      /* ---------- task detail ---------- */
+      function taskView(t) {
+        const c = cl(t.clientId),
+          m = met(t),
+          r = t.rounds || [],
+          l = r[r.length - 1],
+          b = ball(t),
+          canAct = mgmt || t.assignee === me.id;
+        const patch = (d) => upd("tasks", t.id, d);
+        const sel = h(
+          "select",
+          {
+            style: "width:auto",
+            disabled: !canAct,
+            onchange: (e) =>
+              patch({
+                status: e.target.value,
+                ...(e.target.value !== "done" ? { approvedAt: null } : {}),
+              }),
+          },
+          Object.entries(ST).map(([a, v]) =>
+            h("option", { value: a, selected: a === t.status }, v),
+          ),
+        );
+        const k = (a, v) =>
+          h(
+            "div",
+            { class: "kpi" },
+            h("b", { style: "font-size:18px" }, v),
+            h("span", { class: "m" }, a),
+          );
+        const tabs = [
+          ["app", "Approvals"],
+          ["time", "Time"],
+          ["iss", "Issues"],
+          ["det", "Details"],
+        ].concat(mgmt ? [["hist", "History"]] : []);
+        let body;
+        if (dtab === "app") {
+          const note = h("input", {
+              placeholder: "Note for the client (optional)",
+            }),
+            fi = h("input", { type: "file" }),
+            er = h("div", { class: "err" }),
+            fbT = h("textarea", {
+              placeholder: "Paste the client’s exact message",
+            }),
+            fbW = h("input", {
+              type: "datetime-local",
+              value: loc(Date.now()),
+            });
+          let nx = null;
+          if (t.status === "done")
+            nx = h(
+              "div",
+              {
+                class: "ban",
+                style: "background:var(--grns);color:var(--grn)",
+              },
+              "✔ Approved " + dt(t.approvedAt),
+            );
+          else if (canAct && l && !l.fbAt)
+            nx = h(
+              "div",
+              { class: "next" },
+              h("b", null, "Next step: client replied?"),
+              fbT,
+              h("label", null, "Received at"),
+              fbW,
+              h(
+                "div",
+                { class: "r", style: "margin-top:12px" },
+                h(
+                  "button",
+                  {
+                    class: "p",
+                    onclick: () => {
+                      if (!fbT.value.trim()) return;
+                      patch({
+                        rounds: r.map((x, i) =>
+                          i === r.length - 1
+                            ? {
+                                ...x,
+                                fbText: fbT.value.trim(),
+                                fbAt:
+                                  new Date(fbW.value).getTime() || Date.now(),
+                                fbBy: me.id,
+                              }
+                            : x,
+                        ),
+                        status: "doing",
+                      });
+                    },
+                  },
+                  "Save feedback",
+                ),
+                h(
+                  "button",
+                  {
+                    onclick: () =>
+                      patch({ status: "done", approvedAt: Date.now() }),
+                  },
+                  "Client approved ✔",
+                ),
+              ),
+            );
+          else if (canAct)
+            nx = h(
+              "div",
+              { class: "next" },
+              h(
+                "b",
+                null,
+                r.length
+                  ? "Next step: send the revised version"
+                  : "Next step: send for client approval",
+              ),
+              h("label", null, "Creative file"),
+              fi,
+              h("label", null, "Note"),
+              note,
+              er,
+              h(
+                "div",
+                { style: "margin-top:12px" },
+                h(
+                  "button",
+                  {
+                    class: "p",
+                    onclick: async () => {
+                      try {
+                        er.textContent = "";
+                        const a = fi.files[0] ? await up(fi.files[0]) : null;
+                        if (!a && !note.value)
+                          return (er.textContent =
+                            "Attach the creative or add a note.");
+                        patch({
+                          rounds: [
+                            ...r,
+                            {
+                              sentAt: Date.now(),
+                              by: me.id,
+                              asset: a,
+                              note: note.value,
+                            },
+                          ],
+                          status: "approval",
+                        });
+                      } catch (e) {
+                        er.textContent = "Upload failed: " + (e.message || e);
+                      }
+                    },
+                  },
+                  r.length ? "Send revised version" : "Send for approval",
+                ),
+              ),
+            );
+          body = h(
+            "div",
+            null,
+            nx,
+            r.length
+              ? r
+                  .map((x, i) =>
+                    h(
+                      "div",
+                      { class: "ver" },
+                      h(
+                        "div",
+                        { class: "r" },
+                        h("b", { class: "g1" }, "Version " + (i + 1)),
+                        h(
+                          "span",
+                          { class: "m" },
+                          "sent " + dt(x.sentAt) + " by " + nm(x.by),
+                        ),
+                      ),
+                      x.note
+                        ? h("p", { style: "margin-top:6px" }, x.note)
+                        : null,
+                      fileEl(x.asset),
+                      x.fbAt
+                        ? [
+                            h("div", { class: "fb" }, x.fbText),
+                            h(
+                              "div",
+                              { class: "r" },
+                              chip(
+                                "Client replied in " +
+                                  fmt((x.fbAt - x.sentAt) / 6e4),
+                                "blu",
+                              ),
+                              r[i + 1]
+                                ? chip(
+                                    "We revised in " +
+                                      fmt((r[i + 1].sentAt - x.fbAt) / 6e4),
+                                    "red",
+                                  )
+                                : null,
+                            ),
+                          ]
+                        : null,
+                    ),
+                  )
+                  .reverse()
+              : h(
+                  "p",
+                  { class: "m" },
+                  "Nothing sent yet. Versions, exact client feedback and response times will appear here.",
+                ),
+          );
+        } else if (dtab === "time") {
+          const tn = h("input", {
+              type: "number",
+              min: "1",
+              placeholder: "Time",
+            }),
+            tu = unitSel("hr"),
+            tt = h("input", {
+              placeholder: "What did you work on? (optional)",
+            });
+          body = h(
+            "div",
+            null,
+            canAct
+              ? h(
+                  "div",
+                  { class: "card" },
+                  h(
+                    "div",
+                    { class: "r" },
+                    h("div", { style: "width:90px" }, tn),
+                    h("div", { style: "width:100px" }, tu),
+                    h("div", { class: "g1" }, tt),
+                    h(
+                      "button",
+                      {
+                        class: "p",
+                        onclick: () => {
+                          const n = +tn.value;
+                          if (n > 0)
+                            patch({
+                              logs: [
+                                ...(t.logs || []),
+                                {
+                                  by: me.id,
+                                  t: Date.now(),
+                                  min: Math.round(n * U[tu.value]),
+                                  note: tt.value,
+                                },
+                              ],
+                            });
+                        },
+                      },
+                      "Add time",
+                    ),
+                  ),
+                )
+              : null,
+            h(
+              "div",
+              { class: "sec" },
+              "Logged: " + fmt(m.spent),
+              h("span", null, t.est ? "of " + fmt(t.est) + " estimated" : ""),
+            ),
+            (t.logs || [])
+              .slice()
+              .reverse()
+              .map((x) =>
+                h(
+                  "div",
+                  { class: "row", style: "cursor:default" },
+                  av(x.by),
+                  h(
+                    "div",
+                    { class: "g1" },
+                    h("b", null, fmt(x.min)),
+                    h("div", { class: "m" }, x.note || ""),
+                  ),
+                  h("span", { class: "m" }, dt(x.t)),
+                ),
+              ),
+          );
+        } else if (dtab === "iss") {
+          const it = h(
+              "select",
+              { style: "width:auto" },
+              [
+                "Client delay",
+                "Our delay",
+                "Scope change",
+                "Problem",
+                "Note",
+              ].map((x) => h("option", null, x)),
+            ),
+            ix = h("input", { placeholder: "What happened?" });
+          body = h(
+            "div",
+            null,
+            canAct
+              ? h(
+                  "div",
+                  { class: "card" },
+                  h(
+                    "div",
+                    { class: "r" },
+                    it,
+                    h("div", { class: "g1" }, ix),
+                    h(
+                      "button",
+                      {
+                        class: "p",
+                        onclick: () => {
+                          if (ix.value.trim())
+                            patch({
+                              issues: [
+                                ...(t.issues || []),
+                                {
+                                  by: me.id,
+                                  t: Date.now(),
+                                  type: it.value,
+                                  text: ix.value.trim(),
+                                },
+                              ],
+                            });
+                        },
+                      },
+                      "Log it",
+                    ),
+                  ),
+                )
+              : null,
+            h("div", { class: "sec" }, "Delay and issue log"),
+            (t.issues || []).length
+              ? t.issues
+                  .slice()
+                  .reverse()
+                  .map((x) =>
+                    h(
+                      "div",
+                      { class: "row", style: "cursor:default" },
+                      chip(
+                        x.type,
+                        x.type === "Client delay"
+                          ? "blu"
+                          : x.type === "Our delay"
+                            ? "red"
+                            : "",
+                      ),
+                      h(
+                        "div",
+                        { class: "g1" },
+                        x.text,
+                        h("div", { class: "m" }, nm(x.by) + " · " + dt(x.t)),
+                      ),
+                    ),
+                  )
+              : h(
+                  "p",
+                  { class: "m" },
+                  "No issues logged. Record client delays here so invoicing and follow-ups have proof.",
+                ),
+          );
+        } else if (dtab === "hist") {
+          const bx = h("div", null, h("p", { class: "m" }, "Loading…"));
+          api("GET", "/api/audit/" + t.id)
+            .then((a) =>
+              bx.replaceChildren(
+                h("div", { class: "sec" }, "Who did what, and when"),
+                ...a.map((x) =>
+                  h(
+                    "div",
+                    { class: "row", style: "cursor:default" },
+                    chip(x.action),
+                    h(
+                      "div",
+                      { class: "g1" },
+                      x.summary || "",
+                      h("div", { class: "m" }, x.user_name + " · " + dt(x.ts)),
+                    ),
+                  ),
+                ),
+              ),
+            )
+            .catch(() => {});
+          body = bx;
+        } else {
+          const dd = mgmt
+            ? h("input", {
+                type: "datetime-local",
+                value: loc(t.deadline),
+                onchange: (e) =>
+                  e.target.value &&
+                  patch({ deadline: new Date(e.target.value).getTime() }),
+              })
+            : null;
+          body = h(
+            "div",
+            null,
+            h(
+              "div",
+              { class: "card" },
+              t.notes
+                ? h("p", { style: "white-space:pre-wrap" }, t.notes)
+                : h("p", { class: "m" }, "No notes."),
+              h(
+                "p",
+                { class: "m", style: "margin-top:10px" },
+                "Created " +
+                  dt(t.created) +
+                  " by " +
+                  nm(t.createdBy) +
+                  " · Deadline " +
+                  dt(t.deadline) +
+                  (t.est ? " · Estimate " + fmt(t.est) : ""),
+              ),
+            ),
+            mgmt
+              ? [
+                  fld("Change deadline (management only)", dd),
+                  h(
+                    "div",
+                    { style: "margin-top:16px" },
+                    ask("Delete task", async () => {
+                      await db.collection("tasks").doc(t.id).delete();
+                      openT = null;
+                      render();
+                    }),
+                  ),
+                ]
+              : null,
+          );
+        }
+        return h(
+          "div",
+          null,
+          h(
+            "div",
+            { class: "m" },
+            c.name +
+              " · " +
+              (t.kind === "extra" ? "Extra, not in quote" : "In quote") +
+              (t.category ? " · " + t.category : "") +
+              (t.deliverable ? " · " + t.deliverable : ""),
+          ),
+          h(
+            "h2",
+            { style: "font-size:22px;margin:4px 0 12px;padding-right:36px" },
+            t.title,
+          ),
+          h(
+            "div",
+            { class: "r" },
+            sel,
+            dchip(t),
+            h(
+              "span",
+              { class: "r" },
+              av(t.assignee),
+              h("span", { class: "m" }, nm(t.assignee)),
+            ),
+          ),
+          b
+            ? h(
+                "div",
+                { class: "ban " + (b.who === "us" ? "red" : "blu") },
+                b.who === "us"
+                  ? "Our turn: client feedback is waiting for a revision (" +
+                      fmt((Date.now() - b.since) / 6e4) +
+                      ")"
+                  : "Waiting on the client for " +
+                      fmt((Date.now() - b.since) / 6e4),
+              )
+            : null,
+          h(
+            "div",
+            { class: "kpis", style: "margin-top:14px" },
+            k("Time spent", fmt(m.spent)),
+            k("Revisions asked", m.rev),
+            k("Client took", fmt(m.cw)),
+            k("We took", fmt(m.our)),
+          ),
+          h(
+            "div",
+            { class: "tabs" },
+            tabs.map(([k2, l2]) =>
+              h(
+                "button",
+                {
+                  class: dtab === k2 ? "on" : "",
+                  onclick: () => {
+                    dtab = k2;
+                    render();
+                  },
+                },
+                l2,
+              ),
+            ),
+          ),
+          body,
+        );
+      }
+
+      /* ---------- team ---------- */
+      function teamPage() {
+        const f = {
+            n: h("input", { placeholder: "Full name" }),
+            u: h("input", {
+              placeholder: "username (for login)",
+              autocapitalize: "none",
+            }),
+            p: h("input", { placeholder: "Password (min 8)", type: "text" }),
+            t: h("input", { placeholder: "Designer / Video editor" }),
+            r: h(
+              "select",
+              null,
+              h("option", { value: "member" }, "Creative team"),
+              h("option", { value: "admin" }, "Management"),
+            ),
+          },
+          er = h("div", { class: "err" });
+        const gen = () => {
+          const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+          f.p.value = Array.from(
+            crypto.getRandomValues(new Uint8Array(10)),
+            (x) => c[x % c.length],
+          ).join("");
+        };
+        const act = users.filter((u) => u.active),
+          off = users.filter((u) => !u.active);
+        return h(
+          "div",
+          null,
+          hdr("Team", act.length + " active members"),
+          h(
+            "div",
+            { class: "card" },
+            h("b", null, "Add a team member"),
+            h(
+              "p",
+              { class: "m" },
+              "Everyone gets their own username and a different password. Share it with them privately.",
+            ),
+            h("div", { class: "f2" }, fld("Name", f.n), fld("Username", f.u)),
+            h(
+              "div",
+              { class: "f2" },
+              fld(
+                "Password",
+                h(
+                  "div",
+                  { class: "r" },
+                  h("div", { class: "g1" }, f.p),
+                  h("button", { class: "sm", onclick: gen }, "Generate"),
+                ),
+              ),
+              fld("Title", f.t),
+            ),
+            fld("Access", f.r),
+            er,
+            h(
+              "div",
+              { style: "margin-top:14px" },
+              h(
+                "button",
+                {
+                  class: "p",
+                  onclick: async () => {
+                    try {
+                      er.textContent = "";
+                      await api("POST", "/api/users", {
+                        name: f.n.value,
+                        username: f.u.value,
+                        password: f.p.value,
+                        title: f.t.value,
+                        role: f.r.value,
+                      });
+                      alert(
+                        "Created. Username: " +
+                          f.u.value.toLowerCase() +
+                          "\nPassword: " +
+                          f.p.value +
+                          "\n\nShare this privately.",
+                      );
+                      await load(true);
+                    } catch (e) {
+                      er.textContent = e.message;
+                    }
+                  },
+                },
+                "Add member",
+              ),
+            ),
+          ),
+          h("div", { class: "sec" }, "Members"),
+          act.map((m) => {
+            const o = tasks.filter(
+                (t) => t.assignee === m.id && t.status !== "done",
+              ),
+              od = o.filter((t) => t.deadline < Date.now()).length;
+            return h(
+              "div",
+              { class: "row", style: "cursor:default" },
+              av(m.id),
+              h(
+                "div",
+                { class: "g1" },
+                h("b", null, m.name),
+                h(
+                  "div",
+                  { class: "m" },
+                  "@" + m.username + (m.title ? " · " + m.title : ""),
+                ),
+              ),
+              chip(m.role === "admin" ? "Management" : "Creative"),
+              chip(o.length + " open"),
+              od ? chip(od + " overdue", "red") : null,
+              h(
+                "button",
+                {
+                  class: "sm",
+                  onclick: async () => {
+                    const p = prompt(
+                      "New password for " + m.name + " (min 8 characters)",
+                    );
+                    if (p) {
+                      try {
+                        await api("PATCH", "/api/users/" + m.id, {
+                          password: p,
+                        });
+                        alert(
+                          "Password changed. They are logged out everywhere.",
+                        );
+                      } catch (e) {
+                        alert(e.message);
+                      }
+                    }
+                  },
+                },
+                "Reset password",
+              ),
+              m.id === me.id
+                ? null
+                : ask("Deactivate", async () => {
+                    await api("PATCH", "/api/users/" + m.id, { active: false });
+                    await load(true);
+                  }),
+            );
+          }),
+          off.length
+            ? [
+                h(
+                  "div",
+                  { class: "sec" },
+                  "Deactivated",
+                  h("span", null, "history is kept"),
+                ),
+                off.map((m) =>
+                  h(
+                    "div",
+                    { class: "row", style: "cursor:default" },
+                    av(m.id),
+                    h("b", { class: "g1" }, m.name),
+                    h(
+                      "button",
+                      {
+                        class: "sm",
+                        onclick: async () => {
+                          await api("PATCH", "/api/users/" + m.id, {
+                            active: true,
+                          });
+                          await load(true);
+                        },
+                      },
+                      "Re-activate",
+                    ),
+                  ),
+                ),
+              ]
+            : null,
+        );
+      }
+
+      /* ---------- api layer ---------- */
+      let users = [],
+        last = "";
+      async function api(m, u, b) {
+        const r = await fetch(u, {
+          method: m,
+          headers: b ? { "Content-Type": "application/json" } : {},
+          body: b ? JSON.stringify(b) : undefined,
+          credentials: "same-origin",
+        });
+        let j = {};
+        try {
+          j = await r.json();
+        } catch (e) {}
+        if (r.status === 401 && me) {
+          me = null;
+          start("Session ended. Please log in again.");
+          throw new Error("Logged out");
+        }
+        if (!r.ok) {
+          if (r.status === 409) load(true);
+          throw new Error(j.error || "Request failed");
+        }
+        return j;
+      }
+      async function load(force) {
+        try {
+          const s = await api("GET", "/api/state"),
+            k = JSON.stringify(s);
+          if (!force && k === last) return;
+          last = k;
+          me = s.me;
+          mgmt = me.role === "admin";
+          users = s.users;
+          clients = s.clients;
+          tasks = s.tasks;
+          team = users.filter((u) => u.active);
+          names = {};
+          users.forEach((u) => (names[u.id] = u.name));
+          render();
+        } catch (e) {}
+      }
+      const cp = (d) => JSON.parse(JSON.stringify(d));
+      db = {
+        collection: (c) => ({
+          doc: (id) => ({
+            set: async (d) => {
+              await api("PUT", "/api/doc/" + c + "/" + id, cp(d));
+              await load(true);
+            },
+            update: async (d) => {
+              await api("PATCH", "/api/doc/" + c + "/" + id, cp(d)).catch(
+                (e) => {
+                  alert(e.message);
+                  throw e;
+                },
+              );
+              await load(true);
+            },
+            delete: async () => {
+              await api("DELETE", "/api/doc/" + c + "/" + id);
+              await load(true);
+            },
+          }),
+        }),
+      };
+      assets = {
+        upload: async (f) => {
+          const fd = new FormData();
+          fd.append("file", f);
+          const r = await fetch("/api/upload", {
+              method: "POST",
+              body: fd,
+              credentials: "same-origin",
+            }),
+            j = await r.json();
+          if (!r.ok) throw new Error(j.error || "Upload failed");
+          return { id: j.id, contentType: j.type, name: j.name, type: j.type };
+        },
+      };
+      const blobURL = async (id) => "/files/" + id;
+      function download(name, blob) {
+        const a = h("a", { href: URL.createObjectURL(blob), download: name });
+        document.body.append(a);
+        a.click();
+        a.remove();
+      }
+      async function logout() {
+        await fetch("/api/logout", { method: "POST" });
+        me = null;
+        last = "";
+        start();
+      }
+      async function pw() {
+        const o = prompt("Current password");
+        if (!o) return;
+        const n = prompt("New password (min 8 characters)");
+        if (!n) return;
+        try {
+          await api("POST", "/api/password", { old: o, next: n });
+          alert("Password changed.");
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+      function start(msg) {
+        me = null;
+        const u = h("input", {
+            placeholder: "Username",
+            autocomplete: "username",
+            autocapitalize: "none",
+          }),
+          p = h("input", {
+            type: "password",
+            placeholder: "Password",
+            autocomplete: "current-password",
+          }),
+          er = h("div", { class: "err" }, msg || "");
+        const go = async () => {
+          er.textContent = "";
+          try {
+            await api("POST", "/api/login", {
+              username: u.value,
+              password: p.value,
+            });
+            tab = "home";
+            openT = openC = null;
+            adding = false;
+            ec = false;
+            last = "";
+            await load(true);
+          } catch (e) {
+            er.textContent = e.message;
+          }
+        };
+        p.addEventListener("keydown", (e) => e.key === "Enter" && go());
+        u.addEventListener("keydown", (e) => e.key === "Enter" && p.focus());
+        root.replaceChildren(
+          h(
+            "div",
+            { class: "start" },
+            h(
+              "div",
+              { class: "box", style: "max-width:400px;margin:auto" },
+              h(
+                "div",
+                { style: "margin-bottom:4px" },
+                logo("lg"),
+                h(
+                  "h1",
+                  {
+                    style:
+                      "font-size:24px;letter-spacing:-.02em;margin-top:14px",
+                  },
+                  "Work Tracker",
+                ),
+              ),
+              h(
+                "p",
+                { class: "m", style: "margin:6px 0 18px" },
+                "Every deliverable, approval round and hour, tracked per client.",
+              ),
+              h(
+                "div",
+                { class: "role" },
+                fld("Username", u),
+                fld("Password", p),
+                er,
+                h(
+                  "button",
+                  {
+                    class: "p",
+                    style: "margin-top:16px;width:100%",
+                    onclick: go,
+                  },
+                  "Log in",
+                ),
+              ),
+            ),
+          ),
+        );
+        u.focus();
+      }
+      (async () => {
+        try {
+          const r = await fetch("/api/state", { credentials: "same-origin" });
+          if (r.ok) await load(true);
+          else start();
+        } catch (e) {
+          start();
+        }
+        setInterval(() => {
+          if (me && !document.hidden) load();
+        }, 15000);
+        document.addEventListener(
+          "visibilitychange",
+          () => !document.hidden && me && load(),
+        );
+      })();
+    </script>
+  </body>
+</html>
