@@ -748,7 +748,7 @@
         openC = null,
         adding = false,
         pend = false,
-        dtab = "app",
+        dtab = "iss",
         flt = { c: "", a: "", p: "", f: "", t: "", by: "deadline" };
       const root = document.getElementById("root");
       function logo(c) {
@@ -854,6 +854,7 @@
         };
       }
       function ball(t) {
+        return null;
         const r = t.rounds || [],
           l = r[r.length - 1];
         if (t.status === "done" || !l) return null;
@@ -995,6 +996,25 @@
         );
       const save = (c, id, d) => db.collection(c).doc(id).set(d),
         upd = (c, id, d) => db.collection(c).doc(id).update(d);
+      async function delTask(t, after) {
+        if (!mgmt) return;
+        if (
+          !confirm(
+            'Delete task "' +
+              t.title +
+              '"?\n\nIts approvals, feedback and time logs will be removed for everyone. This cannot be undone.',
+          )
+        )
+          return;
+        try {
+          await db.collection("tasks").doc(t.id).delete();
+          if (openT === t.id) openT = null;
+          if (after) after();
+          render();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
       function ask(label, fn) {
         const b = h(
           "button",
@@ -1040,7 +1060,7 @@
         );
       const openTask = (id) => {
           openT = id;
-          dtab = "app";
+          dtab = "iss";
           render();
         },
         close = () => {
@@ -1330,8 +1350,7 @@
             { class: "kpis" },
             k("Open tasks", open.length, ""),
             k("Overdue", od.length, "red"),
-            k("Waiting on client", wc.length, "blu"),
-            k("Our turn (revisions)", wu.length, "amb"),
+            k("Done", tasks.length - open.length, ""),
           ),
           h(
             "div",
@@ -1342,11 +1361,7 @@
               h("div", { class: "sec" }, "Needs attention"),
               need.length
                 ? need.map(row)
-                : h(
-                    "p",
-                    { class: "m" },
-                    "Nothing overdue and no revisions pending. 🎉",
-                  ),
+                : h("p", { class: "m" }, "Nothing overdue. 🎉"),
             ),
             h(
               "div",
@@ -1635,10 +1650,6 @@
               "Assigned to",
               "Created",
               "Deadline",
-              "Time spent (min)",
-              "Revisions",
-              "Client response (min)",
-              "Our revision time (min)",
             ],
           ].concat(
             ts.map((t, i) => [
@@ -1650,10 +1661,6 @@
               nm(t.assignee),
               new Date(t.created).toISOString(),
               new Date(t.deadline).toISOString(),
-              Math.round(ms[i].spent),
-              ms[i].rev,
-              Math.round(ms[i].cw),
-              Math.round(ms[i].our),
             ]),
           );
           const s = rows
@@ -1730,10 +1737,6 @@
               "Tasks done",
               ts.filter((t) => t.status === "done").length + " / " + ts.length,
             ),
-            k("Time spent", fmt(sum("spent"))),
-            k("Revision requests", sum("rev")),
-            k("Client reply time", fmt(sum("cw"))),
-            k("Our rework time", fmt(sum("our"))),
           ),
           h("div", { class: "sec" }, "Quoted vs delivered"),
           (c.deliverables || []).length
@@ -1825,23 +1828,6 @@
                   extra.map((t) => t.title).join(", "),
               )
             : null,
-          (() => {
-            const o = c.revLimit
-              ? ts
-                  .map((t, i) => ({ t, x: ms[i].rev - c.revLimit }))
-                  .filter((a) => a.x > 0)
-              : [];
-            return o.length
-              ? h(
-                  "div",
-                  { class: "ban red" },
-                  "Revisions beyond the quoted " +
-                    c.revLimit +
-                    ": " +
-                    o.map((a) => a.t.title + " (+" + a.x + ")").join(", "),
-                )
-              : null;
-          })(),
           h(
             "div",
             { class: "sec" },
@@ -1863,17 +1849,9 @@
                   h(
                     "tr",
                     null,
-                    [
-                      "Task",
-                      "Category",
-                      "Type",
-                      "Status",
-                      "Worked by",
-                      "Time",
-                      "Revisions",
-                      "Client wait",
-                      "Our rework",
-                    ].map((x) => h("th", null, x)),
+                    ["Task", "Category", "Type", "Status", "Worked by", ""].map(
+                      (x) => h("th", null, x),
+                    ),
                   ),
                   ts.map((t, i) =>
                     !inR(t)
@@ -1891,23 +1869,23 @@
                               : "In quote",
                           ),
                           h("td", null, ST[t.status]),
+                          h("td", null, nm(t.assignee)),
                           h(
                             "td",
                             null,
-                            [
-                              ...new Set([
-                                t.assignee,
-                                ...(t.logs || []).map((l) => l.by),
-                                ...(t.rounds || []).map((r) => r.by),
-                              ]),
-                            ]
-                              .map(nm)
-                              .join(", "),
+                            h(
+                              "button",
+                              {
+                                class: "sm dg",
+                                title: "Delete this task",
+                                onclick: (e) => {
+                                  e.stopPropagation();
+                                  delTask(t);
+                                },
+                              },
+                              "Delete",
+                            ),
                           ),
-                          h("td", null, fmt(ms[i].spent)),
-                          h("td", null, ms[i].rev),
-                          h("td", null, fmt(ms[i].cw)),
-                          h("td", null, fmt(ms[i].our)),
                         ),
                   ),
                 ),
@@ -1968,7 +1946,6 @@
           fld("Contact", co),
           fld("Services (comma separated)", sv),
           fld("Quoted deliverables (one per line: name x quantity)", dv),
-          fld("Revisions included in quote (per deliverable)", rl),
           fld("Scope of work and quote notes", sc),
           er,
           h(
@@ -1998,7 +1975,6 @@
                         : x;
                     }),
                     scope: sc.value,
-                    revLimit: +rl.value || 0,
                     created: c ? c.created : Date.now(),
                   });
                   ec = false;
@@ -2134,13 +2110,6 @@
               ),
             ),
           ),
-          h("label", null, "Time estimate"),
-          h(
-            "div",
-            { class: "r" },
-            h("div", { style: "width:110px" }, en),
-            h("div", { style: "width:110px" }, eu),
-          ),
           fld("Notes", no),
           er,
           h(
@@ -2168,7 +2137,7 @@
                     createdBy: me.id,
                     created: Date.now(),
                     deadline: Date.now() + n * U[du.value] * 6e4,
-                    est: en.value ? +en.value * U[eu.value] : 0,
+                    est: 0,
                     notes: no.value,
                     status: "todo",
                     rounds: [],
@@ -2218,11 +2187,9 @@
             h("span", { class: "m" }, a),
           );
         const tabs = [
-          ["app", "Approvals"],
-          ["time", "Time"],
           ["iss", "Issues"],
           ["det", "Details"],
-        ].concat(mgmt ? [["hist", "History"]] : []);
+        ];
         let body;
         if (dtab === "app") {
           const note = h("input", {
@@ -2549,29 +2516,6 @@
                   "No issues logged. Record client delays here so invoicing and follow-ups have proof.",
                 ),
           );
-        } else if (dtab === "hist") {
-          const bx = h("div", null, h("p", { class: "m" }, "Loading…"));
-          api("GET", "/api/audit/" + t.id)
-            .then((a) =>
-              bx.replaceChildren(
-                h("div", { class: "sec" }, "Who did what, and when"),
-                ...a.map((x) =>
-                  h(
-                    "div",
-                    { class: "row", style: "cursor:default" },
-                    chip(x.action),
-                    h(
-                      "div",
-                      { class: "g1" },
-                      x.summary || "",
-                      h("div", { class: "m" }, x.user_name + " · " + dt(x.ts)),
-                    ),
-                  ),
-                ),
-              ),
-            )
-            .catch(() => {});
-          body = bx;
         } else {
           const dd = mgmt
             ? h("input", {
@@ -2647,26 +2591,17 @@
               av(t.assignee),
               h("span", { class: "m" }, nm(t.assignee)),
             ),
-          ),
-          b
-            ? h(
-                "div",
-                { class: "ban " + (b.who === "us" ? "red" : "blu") },
-                b.who === "us"
-                  ? "Our turn: client feedback is waiting for a revision (" +
-                      fmt((Date.now() - b.since) / 6e4) +
-                      ")"
-                  : "Waiting on the client for " +
-                      fmt((Date.now() - b.since) / 6e4),
-              )
-            : null,
-          h(
-            "div",
-            { class: "kpis", style: "margin-top:14px" },
-            k("Time spent", fmt(m.spent)),
-            k("Revisions asked", m.rev),
-            k("Client took", fmt(m.cw)),
-            k("We took", fmt(m.our)),
+            mgmt
+              ? h(
+                  "button",
+                  {
+                    class: "sm dg",
+                    style: "margin-left:auto",
+                    onclick: () => delTask(t),
+                  },
+                  "Delete task",
+                )
+              : null,
           ),
           h(
             "div",
