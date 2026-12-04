@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Client tracker</title>
+    <title>Client Work Tracker · r9</title>
     <meta name="theme-color" content="#010220" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1187,7 +1187,7 @@
             "div",
             { class: "brand lg" },
             logo(),
-            h("small", null, "Client tracker"),
+            h("small", null, "WORK TRACKER"),
           ),
           nav.map(([k, l, i]) =>
             h(
@@ -1227,7 +1227,11 @@
               { class: "acts" },
               h(
                 "button",
-                { class: "q sm", onclick: pw, title: "Change password" },
+                {
+                  class: "q sm",
+                  onclick: () => pw(),
+                  title: "Change password",
+                },
                 "Password",
               ),
               h("button", { class: "q sm", onclick: logout }, "Logout"),
@@ -2927,7 +2931,7 @@
             h(
               "p",
               { class: "m" },
-              "Everyone gets their own username and a different password. Share it with them privately.",
+              "Give each person a username and a starting password. They are asked to choose their own password the first time they log in, so you will never know it.",
             ),
             h("div", { class: "f2" }, fld("Name", f.n), fld("Username", f.u)),
             h(
@@ -2966,9 +2970,9 @@
                       alert(
                         "Created. Username: " +
                           f.u.value.toLowerCase() +
-                          "\nPassword: " +
+                          "\nStarting password: " +
                           f.p.value +
-                          "\n\nShare this privately.",
+                          "\n\nShare this privately. They will choose their own password at first login.",
                       );
                       await load(true);
                     } catch (e) {
@@ -3009,32 +3013,6 @@
               ),
               chip(o.length + " open"),
               od ? chip(od + " overdue", "red") : null,
-              MANAGED.includes(m.username)
-                ? chip("Password in server env")
-                : h(
-                    "button",
-                    {
-                      class: "sm",
-                      onclick: async () => {
-                        const p = prompt(
-                          "New password for " + m.name + " (min 8 characters)",
-                        );
-                        if (p) {
-                          try {
-                            await api("PATCH", "/api/users/" + m.id, {
-                              password: p,
-                            });
-                            alert(
-                              "Password changed. They are logged out everywhere.",
-                            );
-                          } catch (e) {
-                            alert(e.message);
-                          }
-                        }
-                      },
-                    },
-                    "Reset password",
-                  ),
               m.id === me.id || MANAGED.includes(m.username)
                 ? null
                 : ask("Remove", async () => {
@@ -3106,6 +3084,10 @@
         try {
           const s = await api("GET", "/api/state"),
             k = JSON.stringify(s);
+          if (s.me.mustChange && !document.getElementById("pwm")) {
+            me = s.me;
+            pw(true);
+          }
           if (!force && k === last) return;
           last = k;
           me = s.me;
@@ -3173,17 +3155,97 @@
         last = "";
         start();
       }
-      async function pw() {
-        const o = prompt("Current password");
-        if (!o) return;
-        const n = prompt("New password (min 8 characters)");
-        if (!n) return;
-        try {
-          await api("POST", "/api/password", { old: o, next: n });
-          alert("Password changed.");
-        } catch (e) {
-          alert(e.message);
-        }
+      function pw(force) {
+        document.getElementById("pwm")?.remove();
+        const mk = (ph) =>
+            h("input", {
+              type: "password",
+              placeholder: ph,
+              autocomplete: "off",
+            }),
+          o = mk(
+            force ? "Starting password you were given" : "Current password",
+          ),
+          n = mk("New password (min 8 characters)"),
+          c = mk("Confirm new password"),
+          er = h("div", { class: "err" }),
+          close = () => {
+            m.remove();
+            if (force) load(true);
+          };
+        const go = async () => {
+          er.textContent = "";
+          if (n.value.length < 8)
+            return (er.textContent =
+              "New password must be at least 8 characters.");
+          if (n.value !== c.value)
+            return (er.textContent = "The two new passwords do not match.");
+          if (n.value === o.value)
+            return (er.textContent =
+              "New password must be different from the current one.");
+          try {
+            await api("POST", "/api/password", { old: o.value, next: n.value });
+            m.replaceChildren(
+              h(
+                "div",
+                { class: "card", style: "max-width:380px;width:100%" },
+                h("b", null, "Password changed"),
+                h(
+                  "p",
+                  { class: "m", style: "margin:8px 0 14px" },
+                  "Use your new password next time you log in.",
+                ),
+                h(
+                  "button",
+                  { class: "p", onclick: close },
+                  force ? "Continue" : "Done",
+                ),
+              ),
+            );
+          } catch (e) {
+            er.textContent = e.message;
+          }
+        };
+        [o, n, c].forEach((x) =>
+          x.addEventListener("keydown", (e) => e.key === "Enter" && go()),
+        );
+        const m = h(
+          "div",
+          {
+            id: "pwm",
+            style:
+              "position:fixed;inset:0;z-index:60;background:rgba(0,0,12,.8);display:flex;align-items:center;justify-content:center;padding:16px",
+            onclick: (e) => !force && e.target === m && close(),
+          },
+          h(
+            "div",
+            { class: "card", style: "max-width:380px;width:100%" },
+            h(
+              "b",
+              { style: "font-size:17px" },
+              force ? "Set your own password" : "Change password",
+            ),
+            h(
+              "p",
+              { class: "m", style: "margin:6px 0 12px" },
+              force
+                ? "Welcome, " +
+                    me.name +
+                    ". Choose your own password before you continue. Nobody else will know it."
+                : "Logged in as " + me.name + ".",
+            ),
+            h("div", { style: "display:grid;gap:10px" }, o, n, c),
+            er,
+            h(
+              "div",
+              { class: "r", style: "margin-top:14px;justify-content:flex-end" },
+              force ? null : h("button", { onclick: close }, "Cancel"),
+              h("button", { class: "p", onclick: go }, "Save password"),
+            ),
+          ),
+        );
+        document.body.append(m);
+        o.focus();
       }
       function start(msg) {
         me = null;
@@ -3234,7 +3296,7 @@
                     style:
                       "font-size:24px;letter-spacing:-.02em;margin-top:14px",
                   },
-                  "Client tracker",
+                  "Work Tracker",
                 ),
               ),
               h(
