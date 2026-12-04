@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Client Tracking</title>
+    <title>Client tracker</title>
     <meta name="theme-color" content="#010220" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -697,18 +697,97 @@
       .dflt select {
         width: auto;
       }
+      .seg {
+        display: flex;
+        height: 8px;
+        border-radius: 99px;
+        overflow: hidden;
+        background: var(--bd);
+        margin: 12px 0 4px;
+      }
+      .seg i {
+        display: block;
+        height: 100%;
+      }
+      .cnt {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .cnt div {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .cnt b {
+        display: block;
+        font-size: 21px;
+        line-height: 1.1;
+      }
+      .cnt span {
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .cnt .b b {
+        color: var(--blu);
+      }
+      .cnt .g b {
+        color: var(--grn);
+      }
+      .mt {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        padding: 7px 0;
+        border-top: 1px solid var(--bd);
+      }
+      .mt .t {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mt.dn .t {
+        color: var(--mut);
+      }
+      .lbl {
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-top: 12px;
+      }
+      .wl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .wl th {
+        font-weight: 600;
+        color: var(--mut);
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .wl td {
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .wl td.n,
+      .wl th.n {
+        text-align: center;
+      }
     </style>
   </head>
   <body>
     <div id="root"></div>
     <script>
       const U = { min: 1, hr: 60, day: 1440, week: 10080, month: 43200 },
-        ST = {
-          todo: "To do",
-          doing: "In progress",
-          approval: "Waiting for client",
-          done: "Done",
-        };
+        ST = { todo: "To do", doing: "In progress", done: "Done" };
       const IC = {
         home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
         folder:
@@ -739,6 +818,7 @@
         assets,
         me = null,
         mgmt = false,
+        isOwner = false,
         clients = [],
         tasks = [],
         team = [],
@@ -1095,8 +1175,7 @@
               ["home", "Overview", "home"],
               ["clients", "Clients", "folder"],
               ["board", "Tasks", "list"],
-              ["team", "Team", "users"],
-            ]
+            ].concat(isOwner ? [["team", "Team", "users"]] : [])
           : [
               ["home", "My work", "home"],
               ["clients", "Clients", "folder"],
@@ -1108,7 +1187,7 @@
             "div",
             { class: "brand lg" },
             logo(),
-            h("small", null, "Client Tracking"),
+            h("small", null, "Client tracker"),
           ),
           nav.map(([k, l, i]) =>
             h(
@@ -1136,7 +1215,11 @@
               h(
                 "small",
                 null,
-                mgmt ? "Management" : me.title || "Creative team",
+                me.role === "owner"
+                  ? "Owner"
+                  : me.role === "manager"
+                    ? "Manager"
+                    : me.title || "Employee",
               ),
             ),
             h(
@@ -1299,11 +1382,14 @@
         );
       }
       function overview() {
-        const open = tasks.filter((t) => t.status !== "done"),
-          n = Date.now(),
+        const n = Date.now(),
+          W = 7 * 864e5,
+          open = tasks.filter((t) => t.status !== "done"),
           od = open.filter((t) => t.deadline < n),
-          wc = open.filter((t) => (ball(t) || {}).who === "client"),
-          wu = open.filter((t) => (ball(t) || {}).who === "us");
+          doing = tasks.filter((t) => t.status === "doing"),
+          todo = tasks.filter((t) => t.status === "todo"),
+          done = tasks.filter((t) => t.status === "done"),
+          soon = open.filter((t) => t.deadline >= n && t.deadline < n + W);
         const k = (l, v, c) =>
           h(
             "div",
@@ -1311,10 +1397,6 @@
             h("b", null, v),
             h("span", { class: "m" }, l),
           );
-        const need = open
-          .filter((t) => t.deadline < n || (ball(t) || {}).who === "us")
-          .sort((a, b) => a.deadline - b.deadline)
-          .slice(0, 8);
         if (!clients.length)
           return h(
             "div",
@@ -1337,6 +1419,139 @@
               ),
             ),
           );
+        const need = open
+          .filter((t) => t.deadline < n + W)
+          .sort((a, b) => a.deadline - b.deadline)
+          .slice(0, 10);
+        const card = (c) => {
+          const ts = tasks.filter((t) => t.clientId === c.id),
+            dn = ts.filter((t) => t.status === "done"),
+            dg = ts
+              .filter((t) => t.status === "doing")
+              .sort((a, b) => a.deadline - b.deadline),
+            td = ts.filter((t) => t.status === "todo"),
+            lt = ts.filter((t) => t.status !== "done" && t.deadline < n).length,
+            p = prog(c),
+            T = ts.length || 1;
+          const line = (t, d) =>
+            h(
+              "div",
+              { class: "mt" + (d ? " dn" : "") },
+              h("span", { class: "t" }, (d ? "✔ " : "") + t.title),
+              d ? null : dchip(t),
+              av(t.assignee),
+            );
+          return h(
+            "div",
+            {
+              class: "card",
+              style: "cursor:pointer;margin-bottom:12px",
+              tabindex: 0,
+              onclick: () => {
+                tab = "clients";
+                openC = c.id;
+                render();
+              },
+              onkeydown: (e) =>
+                e.key === "Enter" &&
+                ((tab = "clients"), (openC = c.id), render()),
+            },
+            h(
+              "div",
+              { class: "r" },
+              h(
+                "div",
+                {
+                  class: "mk",
+                  style:
+                    "width:36px;height:36px;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:10px;flex:none;background:hsl(" +
+                    hue(c.name) +
+                    " 50% 42%)",
+                },
+                c.name.slice(0, 2).toUpperCase(),
+              ),
+              h("b", { class: "g1", style: "font-size:16px" }, c.name),
+              lt ? chip(lt + " overdue", "red") : null,
+            ),
+            h(
+              "div",
+              {
+                class: "seg",
+                title:
+                  dn.length +
+                  " done · " +
+                  dg.length +
+                  " in progress · " +
+                  td.length +
+                  " to do",
+              },
+              h("i", {
+                style:
+                  "width:" + (dn.length / T) * 100 + "%;background:var(--grn)",
+              }),
+              h("i", {
+                style:
+                  "width:" + (dg.length / T) * 100 + "%;background:var(--blu)",
+              }),
+              h("i", {
+                style:
+                  "width:" + (td.length / T) * 100 + "%;background:#4b4f86",
+              }),
+            ),
+            h(
+              "div",
+              { class: "cnt" },
+              h(
+                "div",
+                { class: "b" },
+                h("b", null, dg.length),
+                h("span", null, "In progress"),
+              ),
+              h("div", null, h("b", null, td.length), h("span", null, "To do")),
+              h(
+                "div",
+                { class: "g" },
+                h("b", null, dn.length),
+                h("span", null, "Done"),
+              ),
+            ),
+            p.q
+              ? h(
+                  "div",
+                  { class: "m" },
+                  "Delivered to client: " + p.d + " of " + p.q + " quoted",
+                )
+              : null,
+            dg.length
+              ? [
+                  h("div", { class: "lbl" }, "In progress"),
+                  dg.slice(0, 3).map((t) => line(t, false)),
+                  dg.length > 3
+                    ? h(
+                        "div",
+                        { class: "m", style: "padding-top:4px" },
+                        "+" + (dg.length - 3) + " more",
+                      )
+                    : null,
+                ]
+              : null,
+            dn.length
+              ? [
+                  h("div", { class: "lbl" }, "Recently done"),
+                  dn
+                    .sort(
+                      (a, b) =>
+                        (b.approvedAt || b.created) -
+                        (a.approvedAt || a.created),
+                    )
+                    .slice(0, 2)
+                    .map((t) => line(t, true)),
+                ]
+              : null,
+            !ts.length ? h("p", { class: "m" }, "No tasks yet.") : null,
+          );
+        };
+        const wl = team.filter((m) => tasks.some((t) => t.assignee === m.id));
         return h(
           "div",
           null,
@@ -1348,9 +1563,11 @@
           h(
             "div",
             { class: "kpis" },
-            k("Open tasks", open.length, ""),
+            k("To do", todo.length, ""),
+            k("In progress", doing.length, "blu"),
+            k("Done", done.length, "grn"),
             k("Overdue", od.length, "red"),
-            k("Done", tasks.length - open.length, ""),
+            k("Due in 7 days", soon.length, "amb"),
           ),
           h(
             "div",
@@ -1358,47 +1575,94 @@
             h(
               "div",
               null,
-              h("div", { class: "sec" }, "Needs attention"),
-              need.length
-                ? need.map(row)
-                : h("p", { class: "m" }, "Nothing overdue. 🎉"),
+              h(
+                "div",
+                { class: "sec" },
+                "Clients",
+                h("span", null, clients.length),
+              ),
+              clients.map(card),
             ),
             h(
               "div",
               null,
-              h("div", { class: "sec" }, "Clients"),
-              clients.map((c) => {
-                const p = prog(c),
-                  o = open.filter((t) => t.clientId === c.id).length;
-                return h(
-                  "div",
-                  {
-                    class: "row",
-                    style: "display:block",
-                    onclick: () => {
-                      tab = "clients";
-                      openC = c.id;
-                      render();
-                    },
-                  },
-                  h(
-                    "div",
-                    { class: "r" },
-                    h("b", { class: "g1" }, c.name),
-                    chip(o + " open"),
+              h(
+                "div",
+                { class: "sec" },
+                "Needs attention",
+                h("span", null, "overdue and due this week"),
+              ),
+              need.length
+                ? need.map(row)
+                : h(
+                    "p",
+                    { class: "m" },
+                    "Nothing overdue or due this week. 🎉",
                   ),
-                  p.q
-                    ? [
-                        bar(p.d, p.q),
+              wl.length
+                ? [
+                    h(
+                      "div",
+                      { class: "sec", style: "margin-top:22px" },
+                      "Team workload",
+                    ),
+                    h(
+                      "div",
+                      { class: "card" },
+                      h(
+                        "table",
+                        { class: "wl" },
                         h(
-                          "span",
-                          { class: "m" },
-                          p.d + " of " + p.q + " quoted deliverables done",
+                          "thead",
+                          null,
+                          h(
+                            "tr",
+                            null,
+                            h("th", null, "Member"),
+                            h("th", { class: "n" }, "Doing"),
+                            h("th", { class: "n" }, "To do"),
+                            h("th", { class: "n" }, "Done"),
+                            h("th", { class: "n" }, "Late"),
+                          ),
                         ),
-                      ]
-                    : null,
-                );
-              }),
+                        h(
+                          "tbody",
+                          null,
+                          wl.map((m) => {
+                            const a = tasks.filter((t) => t.assignee === m.id);
+                            return h(
+                              "tr",
+                              null,
+                              h("td", null, m.name),
+                              h(
+                                "td",
+                                { class: "n" },
+                                a.filter((t) => t.status === "doing").length,
+                              ),
+                              h(
+                                "td",
+                                { class: "n" },
+                                a.filter((t) => t.status === "todo").length,
+                              ),
+                              h(
+                                "td",
+                                { class: "n" },
+                                a.filter((t) => t.status === "done").length,
+                              ),
+                              h(
+                                "td",
+                                { class: "n" },
+                                a.filter(
+                                  (t) => t.status !== "done" && t.deadline < n,
+                                ).length || "–",
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    ),
+                  ]
+                : null,
             ),
           ),
         );
@@ -2625,6 +2889,7 @@
       }
 
       /* ---------- team ---------- */
+      const MANAGED = ["kiran", "siddhesh", "maithili"];
       function teamPage() {
         const f = {
             n: h("input", { placeholder: "Full name" }),
@@ -2637,8 +2902,8 @@
             r: h(
               "select",
               null,
-              h("option", { value: "member" }, "Creative team"),
-              h("option", { value: "admin" }, "Management"),
+              h("option", { value: "member" }, "Employee"),
+              h("option", { value: "manager" }, "Manager (tasks + clients)"),
             ),
           },
           er = h("div", { class: "err" });
@@ -2735,36 +3000,44 @@
                   "@" + m.username + (m.title ? " · " + m.title : ""),
                 ),
               ),
-              chip(m.role === "admin" ? "Management" : "Creative"),
+              chip(
+                m.role === "owner"
+                  ? "Owner"
+                  : m.role === "manager"
+                    ? "Manager"
+                    : "Employee",
+              ),
               chip(o.length + " open"),
               od ? chip(od + " overdue", "red") : null,
-              h(
-                "button",
-                {
-                  class: "sm",
-                  onclick: async () => {
-                    const p = prompt(
-                      "New password for " + m.name + " (min 8 characters)",
-                    );
-                    if (p) {
-                      try {
-                        await api("PATCH", "/api/users/" + m.id, {
-                          password: p,
-                        });
-                        alert(
-                          "Password changed. They are logged out everywhere.",
+              MANAGED.includes(m.username)
+                ? chip("Password in server env")
+                : h(
+                    "button",
+                    {
+                      class: "sm",
+                      onclick: async () => {
+                        const p = prompt(
+                          "New password for " + m.name + " (min 8 characters)",
                         );
-                      } catch (e) {
-                        alert(e.message);
-                      }
-                    }
-                  },
-                },
-                "Reset password",
-              ),
-              m.id === me.id
+                        if (p) {
+                          try {
+                            await api("PATCH", "/api/users/" + m.id, {
+                              password: p,
+                            });
+                            alert(
+                              "Password changed. They are logged out everywhere.",
+                            );
+                          } catch (e) {
+                            alert(e.message);
+                          }
+                        }
+                      },
+                    },
+                    "Reset password",
+                  ),
+              m.id === me.id || MANAGED.includes(m.username)
                 ? null
-                : ask("Deactivate", async () => {
+                : ask("Remove", async () => {
                     await api("PATCH", "/api/users/" + m.id, { active: false });
                     await load(true);
                   }),
@@ -2775,7 +3048,7 @@
                 h(
                   "div",
                   { class: "sec" },
-                  "Deactivated",
+                  "Removed members",
                   h("span", null, "history is kept"),
                 ),
                 off.map((m) =>
@@ -2795,7 +3068,7 @@
                           await load(true);
                         },
                       },
-                      "Re-activate",
+                      "Restore",
                     ),
                   ),
                 ),
@@ -2836,10 +3109,13 @@
           if (!force && k === last) return;
           last = k;
           me = s.me;
-          mgmt = me.role === "admin";
+          mgmt = me.role === "owner" || me.role === "manager";
+          isOwner = me.role === "owner";
           users = s.users;
           clients = s.clients;
-          tasks = s.tasks;
+          tasks = s.tasks.map((t) =>
+            t.status === "approval" ? { ...t, status: "doing" } : t,
+          );
           team = users.filter((u) => u.active);
           names = {};
           users.forEach((u) => (names[u.id] = u.name));
@@ -2958,7 +3234,7 @@
                     style:
                       "font-size:24px;letter-spacing:-.02em;margin-top:14px",
                   },
-                  "Client Tracking",
+                  "Client tracker",
                 ),
               ),
               h(
